@@ -1,0 +1,8 @@
+{
+  "id": "IT-001",
+  "incident_description": "Server disk space low",
+  "severity": "medium",
+  "auto_remediable": true,
+  "requires_oncall": false
+}
+

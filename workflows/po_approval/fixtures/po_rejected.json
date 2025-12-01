@@ -1,0 +1,10 @@
+{
+  "id": "PO-002",
+  "amount": 15000.0,
+  "vendor": "Vendor-B",
+  "department": "IT",
+  "budget_available": 5000.0,
+  "vendor_blacklisted": false,
+  "manager_id": "MGR-001"
+}
+

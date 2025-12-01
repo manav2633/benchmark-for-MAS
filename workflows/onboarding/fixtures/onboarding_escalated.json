@@ -1,0 +1,10 @@
+{
+  "id": "ONBOARD-003",
+  "employee_name": "Charlie Brown",
+  "department": "Sales",
+  "background_clear": true,
+  "it_setup_required": true,
+  "facilities_setup_required": false,
+  "equipment_needed": ["laptop", "phone", "headset"]
+}
+

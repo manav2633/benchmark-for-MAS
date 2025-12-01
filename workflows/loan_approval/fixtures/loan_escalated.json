@@ -1,0 +1,9 @@
+{
+  "id": "LOAN-003",
+  "applicant_name": "Bob Wilson",
+  "credit_score": 680,
+  "documents_complete": false,
+  "loan_amount": 100000.0,
+  "income": 80000.0
+}
+

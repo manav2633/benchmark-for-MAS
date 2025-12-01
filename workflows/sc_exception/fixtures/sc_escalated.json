@@ -1,0 +1,9 @@
+{
+  "id": "SC-002",
+  "order_id": "ORD-456",
+  "exception_type": "damage",
+  "damage_severity": "high",
+  "expedite_possible": false,
+  "alternate_suppliers_available": false
+}
+

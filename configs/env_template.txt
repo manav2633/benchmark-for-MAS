@@ -1,0 +1,61 @@
+# ============================================================================
+# Environment Variables Template
+# ============================================================================
+# 
+# INSTRUCTIONS:
+# 1. Copy this file to configs/.env
+# 2. Fill in your actual API keys (remove the # and add your key)
+# 3. DO NOT commit configs/.env to git (it's in .gitignore)
+#
+# For MOCK_MODE: Leave all values empty
+# For REAL_MODE: Set the keys you need based on which adapters you use
+#
+# ============================================================================
+
+# OpenAI API Key (required for LangGraph and CrewAI with OpenAI models)
+# Get from: https://platform.openai.com/api-keys
+# Format: sk-... (starts with "sk-")
+OPENAI_API_KEY=
+
+# LangGraph Token (optional - only if using LangGraph cloud service)
+# Get from: https://langgraph.com
+LANGGRAPH_TOKEN=
+
+# CrewAI API Key (optional - only if using CrewAI cloud service)
+# Get from: https://crewai.com
+CREWAI_API_KEY=
+
+# Anthropic API Key (for Claude models)
+# Get from: https://console.anthropic.com/
+# Format: sk-ant-... (starts with "sk-ant-")
+ANTHROPIC_API_KEY=
+
+# Google API Key (for Gemini models)
+# Get from: https://makersuite.google.com/app/apikey
+# Format: AI... (starts with "AI")
+GOOGLE_API_KEY=
+
+# ============================================================================
+# FREE LLM ALTERNATIVES (Use these if OpenAI quota exceeded!)
+# ============================================================================
+
+# Groq API Key (FREE TIER - Recommended alternative)
+# Get from: https://console.groq.com/keys
+# Very fast, generous free tier
+GROQ_API_KEY=
+
+# Hugging Face API Key (FREE TIER)
+# Get from: https://huggingface.co/settings/tokens
+# Many open models available
+HUGGINGFACE_API_KEY=
+
+# Together AI API Key (FREE CREDITS)
+# Get from: https://api.together.xyz/settings/api-keys
+# Many open models (Llama, Mistral, etc.)
+TOGETHER_API_KEY=
+
+# Ollama (Local, 100% FREE - no key needed)
+# Install from: https://ollama.ai/download
+# Set base URL if not default
+OLLAMA_BASE_URL=http://localhost:11434
+

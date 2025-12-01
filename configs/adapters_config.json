@@ -1,0 +1,148 @@
+{
+  "langgraph": {
+    "name": "langgraph",
+    "mock_mode": false,
+    "default_llm": "openai",
+    "api_endpoint": "https://api.langgraph.com",
+    "timeout": 30,
+    "retry_policy": {
+      "max_retries": 5,
+      "base_delay": 1.0,
+      "max_delay": 60.0,
+      "exponential_base": 2.0,
+      "jitter": true
+    },
+    "cost_rates": {
+      "openai_gpt-4": 0.00003,
+      "openai_gpt-3.5-turbo": 0.000002,
+      "openai_gpt": 0.00002,
+      "default": 0.00002
+    }
+  },
+  "crewai": {
+    "name": "crewai",
+    "mock_mode": false,
+    "default_llm": "openai",
+    "api_endpoint": "https://api.crewai.com",
+    "timeout": 30,
+    "retry_policy": {
+      "max_retries": 5,
+      "base_delay": 1.0,
+      "max_delay": 60.0,
+      "exponential_base": 2.0,
+      "jitter": true
+    },
+    "cost_rates": {
+      "openai_gpt-4": 0.00003,
+      "openai_gpt-3.5-turbo": 0.000002,
+      "openai_gpt": 0.00002,
+      "gemini": 0.000015,
+      "claude": 0.000025,
+      "default": 0.00002
+    }
+  },
+  "groq": {
+    "name": "groq",
+    "provider": "groq",
+    "mock_mode": false,
+    "default_llm": "llama-3.1-8b-instant",
+    "api_endpoint": "https://api.groq.com/openai/v1",
+    "timeout": 30,
+    "retry_policy": {
+      "max_retries": 3,
+      "base_delay": 1.0,
+      "max_delay": 30.0,
+      "exponential_base": 2.0,
+      "jitter": true
+    },
+    "cost_rates": {
+      "groq": 0.0,
+      "default": 0.0
+    },
+    "available_models": [
+      "llama-3.1-8b-instant",
+      "llama-3.1-70b-versatile",
+      "mixtral-8x7b-32768",
+      "gemma-7b-it"
+    ]
+  },
+  "huggingface": {
+    "name": "huggingface",
+    "provider": "huggingface",
+    "mock_mode": false,
+    "default_llm": "mistralai/Mistral-7B-Instruct-v0.2",
+    "timeout": 60,
+    "retry_policy": {
+      "max_retries": 3,
+      "base_delay": 2.0,
+      "max_delay": 60.0,
+      "exponential_base": 2.0,
+      "jitter": true
+    },
+    "cost_rates": {
+      "huggingface": 0.0,
+      "default": 0.0
+    }
+  },
+  "together": {
+    "name": "together",
+    "provider": "together",
+    "mock_mode": false,
+    "default_llm": "meta-llama/Llama-3-8b-chat-hf",
+    "timeout": 30,
+    "retry_policy": {
+      "max_retries": 3,
+      "base_delay": 1.0,
+      "max_delay": 30.0,
+      "exponential_base": 2.0,
+      "jitter": true
+    },
+    "cost_rates": {
+      "together": 0.0,
+      "default": 0.0
+    }
+  },
+  "gemini": {
+    "name": "gemini",
+    "provider": "gemini",
+    "mock_mode": false,
+    "default_llm": "gemini-2.0-flash",
+    "timeout": 30,
+    "retry_policy": {
+      "max_retries": 3,
+      "base_delay": 1.0,
+      "max_delay": 30.0,
+      "exponential_base": 2.0,
+      "jitter": true
+    },
+    "cost_rates": {
+      "gemini": 0.0,
+      "default": 0.0
+    },
+    "available_models": [
+      "gemini-2.0-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-pro",
+      "gemini-2.0-flash-exp"
+    ]
+  },
+  "ollama": {
+    "name": "ollama",
+    "provider": "ollama",
+    "mock_mode": false,
+    "default_llm": "llama3.2",
+    "timeout": 120,
+    "retry_policy": {
+      "max_retries": 2,
+      "base_delay": 2.0,
+      "max_delay": 60.0,
+      "exponential_base": 2.0,
+      "jitter": true
+    },
+    "cost_rates": {
+      "ollama": 0.0,
+      "default": 0.0
+    }
+  }
+}
+

@@ -1,0 +1,9 @@
+{
+  "id": "LOAN-001",
+  "applicant_name": "John Doe",
+  "credit_score": 750,
+  "documents_complete": true,
+  "loan_amount": 50000.0,
+  "income": 100000.0
+}
+

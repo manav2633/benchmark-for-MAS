@@ -1,0 +1,10 @@
+{
+  "id": "ONBOARD-001",
+  "employee_name": "Alice Johnson",
+  "department": "Engineering",
+  "background_clear": true,
+  "it_setup_required": true,
+  "facilities_setup_required": true,
+  "equipment_needed": ["laptop", "monitor"]
+}
+

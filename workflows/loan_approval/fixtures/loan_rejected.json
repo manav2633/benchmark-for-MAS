@@ -1,0 +1,9 @@
+{
+  "id": "LOAN-002",
+  "applicant_name": "Jane Smith",
+  "credit_score": 550,
+  "documents_complete": true,
+  "loan_amount": 50000.0,
+  "income": 50000.0
+}
+

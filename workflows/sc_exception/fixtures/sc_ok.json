@@ -1,0 +1,9 @@
+{
+  "id": "SC-001",
+  "order_id": "ORD-123",
+  "exception_type": "delay",
+  "days_delayed": 2,
+  "expedite_possible": true,
+  "alternate_suppliers_available": true
+}
+

@@ -1,0 +1,9 @@
+{
+  "id": "SC-003",
+  "order_id": "ORD-789",
+  "exception_type": "unavailable",
+  "supplier_id": "SUP-001",
+  "expedite_possible": true,
+  "alternate_suppliers_available": true
+}
+

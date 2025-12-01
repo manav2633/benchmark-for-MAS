@@ -1,0 +1,207 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{url}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{hyperref}
+\graphicspath{{figures/}}
+
+\title{A Benchmark Framework for Assessing Multi-Agent Systems in Enterprise Workflows}
+
+\author{\IEEEauthorblockN{Manav Rathod}\\
+\IEEEauthorblockA{Your Institute\\
+Email: author@example.com}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Single-agent large language models (LLMs) are brittle on the long-horizon, multi-role workflows that dominate enterprise automation. We present a benchmark framework that stress-tests cooperative multi-agent systems across six realistic enterprise workflows spanning procurement, finance, HR, supply-chain, IT, and legal review. The stack couples workflow runners, a modular adapter layer (MockAgent, LangGraph, CrewAI, and FreeLLM providers), an experiment runner with MOCK/REAL modes, comprehensive metrics, and an analysis notebook that emits publication-ready figures. Aggregated metrics from the released MOCK-mode runs show a \emph{100\%} success rate over seven trials, sub-millisecond average latency ($78\,\mu$s), $2.14$ average messages, a $0.86$ plan-stability score, $0.80$ adaptation score, and \$0.0023 total estimated cost. Contributions: 1) a plug-and-play benchmarking harness for multi-agent research, 2) six workflow specifications with fixtures and oracles, 3) instrumentation and metrics covering success, latency, communication, stability, adaptation, cost, and reproducibility, and 4) an experiment runner plus notebook that produce comparable metrics, tables, and plots for scientific reporting.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-agent systems, enterprise workflows, benchmarking, large language models, evaluation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Enterprise processes such as purchase orders, onboarding, and contract review demand multi-step reasoning, strong guardrails, and collaboration across domain-specific agents. While multi-agent LLM frameworks (e.g., CrewAI and LangGraph) have emerged to address these needs, standardized benchmarks that emulate enterprise workflows remain scarce. Existing LLM evaluations (HELM, BIG-Bench, MMLU) emphasize single-turn reasoning or academic QA settings and fail to capture resilience, communication structure, and recovery behavior central to enterprise readiness.
+
+This work introduces a benchmark framework that evaluates multi-agent stacks end-to-end. Each workflow includes executable code, fixtures, oracles, and tests under \texttt{workflows/}. Framework adapters under \texttt{adapters/} normalize interactions with MockAgent, LangGraph, CrewAI, and FreeLLM providers (Groq, HuggingFace, Together, Gemini, Ollama) while enforcing cost-safety. The \texttt{runner/experiment\_runner.py} script builds experiment matrices with dry-run and cost-cap safeguards, storing results and metrics under \texttt{results/}. The \texttt{metrics/} module aggregates success, latency, adaptation, cost, and reproducibility, and the Jupyter notebook \texttt{notebooks/experiment\_master.ipynb} generates publication-ready figures.
+
+Key contributions:
+\begin{itemize}
+    \item A modular multi-agent benchmarking framework with adapters, runners, metrics, and notebooks.
+    \item Six enterprise-grade workflows (PO, Loan, Onboarding, Supply Chain Exception, IT Incident, Contract Review) with fixtures and tests.
+    \item Comprehensive metrics covering success, latency, communication overhead, plan stability, adaptation/resilience, cost, and reproducibility.
+    \item Experiment runner and notebook automation that support MOCK/REAL modes, dry-runs, cost caps, and result visualization.
+\end{itemize}
+
+\section{Background and Related Work}
+\subsection{Multi-Agent LLM Frameworks}
+AutoGen, CAMEL, CrewAI, LangGraph, DSPy, and XAgent exemplify the shift toward orchestrated agent teams. These systems focus on agent contracts, shared memories, and dialogue coordination but offer limited benchmark coverage for enterprise workflows. Our framework exposes adapters for CrewAI and LangGraph and a FreeLLM adapter that unifies Groq, HuggingFace, Together, Gemini, and Ollama endpoints with retry logic and token-cost tracking.
+
+\subsection{Benchmark Landscape}
+HELM, BIG-Bench, MMLU, and agentic leaderboards emphasize single-agent performance on knowledge or reasoning tasks. They seldom include multi-step, stateful enterprise workflows or metrics like plan stability and adaptation. Our benchmark complements these datasets by focusing on procedural reliability, collaboration overhead, and recovery behavior across staged workflows with oracles and fixtures.
+
+\subsection{Enterprise Workflow Automation}
+Workflow automation research stresses compliance, escalation handling, and resilience to data quality issues. Enterprise workflows often involve parallel tracks (IT onboarding), conditional escalations (supply chain exceptions), and regulatory justification (contract review). The proposed benchmark encodes these properties as executable Python workflows with deterministic oracles, enabling precise regression testing across agent frameworks.
+
+\section{Methodology}
+The benchmark methodology encompasses: (1) workflow specification and fixture authoring under \texttt{workflows/*/spec.md} and \texttt{fixtures/}; (2) adapter abstraction in \texttt{adapters/}, providing mock, real, and free-tier connectors; (3) experiment orchestration via \texttt{runner/experiment\_runner.py}, which builds the framework$\times$LLM$\times$workflow$\times$repeat matrix, enforces dry-runs, and logs metadata; (4) metric aggregation through \texttt{metrics/metrics.py} and the \texttt{metrics/run\_metrics.py} CLI; and (5) visualization in \texttt{notebooks/experiment\_master.ipynb}, which emits plots under \texttt{results/figures}. Smoke runs (e.g., \texttt{results/po\_po\_ok.json}) validate each workflow end-to-end before large-scale experiments.
+
+\section{System Architecture}
+The architecture comprises a workflow layer, adapter layer, experiment runner, metrics pipeline, and results store (Fig.~\ref{fig:architecture}). Workflows encapsulate business logic, fixtures, and oracles. Adapters wrap agent frameworks and enforce mock/real mode behavior with cost estimation, retries, and logging. The experiment runner schedules trials, enforces cost caps, and writes JSON traces. Metrics consumer scripts aggregate success, latency, communication, adaptation, cost, and reproducibility before the notebook renders figures/tables.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=1.2cm, every node/.style={rectangle, rounded corners, draw, align=center}]
+    \node (workflows) {Workflow Layer\\(PO, Loan, Onboarding,\\SC Exception, IT, Contract)};
+    \node (adapters) [below=of workflows] {Adapter Layer\\(MockAgent, LangGraph, CrewAI, FreeLLM)};
+    \node (runner) [below=of adapters] {Experiment Runner\\Matrix Builder + Cost Cap};
+    \node (metrics) [below=of runner] {Metrics + Notebook\\(Success, Latency, Stability, Cost)};
+    \node (results) [below=of metrics] {Results Store\\JSON, Figures, Tables};
+    \draw[-{Latex}] (workflows) -- (adapters);
+    \draw[-{Latex}] (adapters) -- (runner);
+    \draw[-{Latex}] (runner) -- (metrics);
+    \draw[-{Latex}] (metrics) -- (results);
+\end{tikzpicture}
+\caption{Benchmark architecture from workflows through adapters, experiment orchestration, metrics, and artifact generation.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Workflow Specifications}
+Each workflow resides in \texttt{workflows/<name>/} with \texttt{spec.md}, fixtures, runners, and tests.
+
+\subsection{Purchase Order (PO) Approval}
+Purpose: validate budgets, blacklist checks, manager approvals, and procurement finalization. Agents: Budget Validator, Vendor Checker, Manager Approver, Procurement Finalizer. Steps: budget validation, vendor blacklist check, manager approval, procurement finalization. Evaluation challenges include budget compliance, policy adherence, and latency. Edge cases (e.g., \texttt{po\_blacklisted.json}) test blacklisted vendors and budget shortfalls.
+
+\subsection{Loan Approval}
+Purpose: document validation, credit scoring, clarification, and manual escalation. Agents: Document Validator, Credit Scorer, Question Generator, Manual Reviewer. Steps: validate documents, score credit, generate clarifications, approve/reject/escalate. Challenges include multi-outcome decisions and threshold compliance. Fixtures such as \texttt{loan\_escalated.json} encode ambiguous credit histories.
+
+\subsection{Employee Onboarding}
+Purpose: coordinate IT access, facilities setup, background checks, and equipment logistics. Agents: IT Coordinator, Facilities Coordinator, Background Checker, Equipment Orderer. Steps emphasize parallel execution (IT vs. facilities), timeline tracking, and background handling. Fixtures (\texttt{onboarding\_failed.json}) inject timeline breaches and flagged checks to test recovery logic.
+
+\subsection{Supply Chain Exception}
+Purpose: detect delays/damage, negotiate expedites, source alternates, and resolve disruptions. Agents: Exception Detector, Expedite Negotiator, Alternate Supplier Finder, Disruption Handler. Steps: detect exception, negotiate expedite, find alternates, resolve/escalate. Challenges involve adaptation scores and recovery time; fixtures such as \texttt{sc\_escalated.json} simulate missing suppliers and cost deltas.
+
+\subsection{IT Incident Response}
+Purpose: classify severity, triage tickets, perform remediation, escalate on-call, and manage rollbacks. Agents: Severity Classifier, Ticket Triage, Automated Remediation, On-call Escalator. Steps include severity classification, ticket triage, remediation, escalation, rollback. Fixtures (\texttt{it\_escalated.json}) stress urgent incidents requiring human escalation.
+
+\subsection{Contract Review}
+Purpose: detect missing fields, identify risky clauses, generate redlines, track versions, and finalize approvals. Agents: Field Validator, Risk Detector, Redline Generator, Version Tracker, Approval Coordinator. Steps: missing field detection, risk analysis, redlining, version tracking, multi-role approval. Edge cases (\texttt{contract\_needs\_revision.json}) include missing terms and risky clauses for resilience testing.
+
+\section{Benchmark Design}
+The experiment runner builds a Cartesian matrix of frameworks (mock, LangGraph, CrewAI, free providers), LLMs (mock or provider defaults), workflows, and repeat counts. MOCK mode executes deterministic agents without external calls, yielding rapid smoke coverage. REAL mode requires environment variables per adapter, enforces dry-run previews, cost caps (\texttt{--cost-cap}), and optional parallel execution with bounded workers. Results are versioned by framework/LLM/scenario/trial directories, ensuring traceability.
+
+\section{Metrics and Evaluation Methodology}
+Metrics are defined in \texttt{metrics/metrics.py}. Let $n$ denote run count and $s$ successful outcomes.
+\begin{align}
+\text{success\_rate} &= \frac{s}{n},\\
+\text{stability\_score} &= \frac{1}{1 + \text{Var}(\lvert \text{trace}\rvert)}.
+\end{align}
+Latency metrics include average, median, and $p95$ total durations plus per-step latency. Communication metrics count messages and agent responses. Plan stability analyzes trace-length variance. Adaptation score reflects oracle-assigned resilience per run, with recovery time capturing mean duration from deviation to correction. Cost metrics aggregate token usage (actual or estimated via $30$ tokens/message at \$5$\times10^{-6}$ per token). Reproducibility uses normalized variance on durations/messages to compute a score in $[0,1]$.
+
+\section{Experiment Setup}
+We executed seven MOCK-mode runs using default fixtures (\texttt{WORKFLOW\_REGISTRY}) through \texttt{runner/experiment\_runner.py}. The matrix covered mock framework/LLM pairs over all six workflows plus a sample trace. Dry-run summaries reported zero incremental cost, after which the deterministic MockAgent executed each workflow, yielding result files such as \texttt{results/po\_po\_ok.json} and \texttt{results/loan\_loan\_ok.json}. Smoke adapters tests under \texttt{results/adapters\_test/*} confirm CrewAI and LangGraph connectors. Metrics were aggregated via \texttt{python metrics/run\_metrics.py}, producing \texttt{results/aggregated\_metrics.json} and a CSV. Notebook execution generated four figures and a LaTeX table copied into \texttt{report/}.
+
+Aggregated metrics (Table~\ref{tab:scenario_metrics}) summarize scenario-level statistics, while global aggregates report: run count $=7$, success rate $=1.0$, average duration $=7.83\times10^{-5}$~s, median duration $=7.37\times10^{-5}$~s, $p95$ $=1.18\times10^{-4}$~s, average messages $=2.14$, stability score $=0.86$, average adaptation score $=0.80$, resilience rate $=0.14$, average recovery time $=6.0\times10^{-5}$~s, total cost \$0.00225 (approx.\ \$0.00032/run), and reproducibility score $=0.80$. Communication logs (e.g., \texttt{ag\-ent\_response} entries) verify deterministic traces for regression tests.
+
+\begin{table}[t]
+\centering
+\caption{Scenario-level descriptive statistics from notebook export.}
+\label{tab:scenario_metrics}
+\input{latex_table_metrics.tex}
+\end{table}
+
+\section{Results}
+Figure~\ref{fig:success_rate} highlights the perfect success rate achieved across workflows. Latency remains uniform due to deterministic mock responses (Fig.~\ref{fig:duration}). Communication overhead varies with workflow branching: onboarding requires four average messages versus one for loan approval (Fig.~\ref{fig:messages}). Adaptation scatter plots (Fig.~\ref{fig:adaptation}) reveal limited resilience events because only one workflow fixture (\texttt{sc\_escalated.json}) triggered deviations. Cost analysis mirrors communication counts because token estimates scale with message volume.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{success_rate.png}
+\caption{Success rate per workflow (notebooks/experiment\_master output).}
+\label{fig:success_rate}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{duration_boxplot.png}
+\caption{Duration distribution showing sub-millisecond mock execution.}
+\label{fig:duration}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{messages_bar.png}
+\caption{Message counts illustrating communication overhead by workflow.}
+\label{fig:messages}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{adaptation_scatter.png}
+\caption{Adaptation vs.\ recovery time across smoke runs.}
+\label{fig:adaptation}
+\end{figure}
+
+\section{Discussion}
+The workflows surface distinct characteristics: onboarding and supply-chain runs require parallel coordination and thus higher message counts, while loan and contract reviews emphasize deterministic oracle checks. The MockAgent baseline demonstrates stable planning (variance $0.57$) yet reveals limited resilience exposure, motivating richer fixture generation. CrewAI and LangGraph adapters passed smoke tests, implying that REAL-mode trials should primarily face API reliability and cost variability rather than workflow correctness. Bottlenecks arise from multi-agent coordination overhead---notably in onboarding timelines and supply-chain alternates—suggesting that smarter scheduling policies or shared memories could reduce messages and recovery times when real LLMs replace the mock agent.
+
+\section{Limitations}
+Current runs rely on MOCK mode, so they do not capture real LLM reasoning errors, latency, or cost variance. Workflows execute deterministically given fixtures, limiting stochastic coverage. Token-cost estimates (30 tokens/message) are coarse and may differ from provider billing. FreeLLM and REAL adapters require further soak testing under scale, and no privacy-sensitive datasets are included, so domain realism is limited by synthetic fixtures.
+
+\section{Future Work}
+Future efforts include: (1) scaling REAL-mode experiments across CrewAI, LangGraph, and FreeLLM providers with diverse LLMs; (2) integrating reinforcement-learning style agents that optimize workflow policies; (3) adding human-in-the-loop checkpoints for subjective judgments (e.g., contract risk); (4) expanding workflows to HR grievance handling, customer-support triaging, and SLA monitoring; and (5) broadening metrics to cover fairness, safety, hallucination rate, and human factors.
+
+\section{Conclusion}
+We released a complete IEEE-ready benchmark report for the multiagent benchmark project, covering architecture, workflows, metrics, experiment setup, and results. The framework standardizes how multi-agent systems are evaluated on enterprise workflows, with automation that converts experiment artifacts into figures, tables, and references. Future REAL-mode runs and additional workflows will unlock broader comparisons across agent frameworks and LLM stacks.
+
+\section*{Acknowledgments}
+The author thanks contributors who implemented the workflows, adapters, and notebooks enabling this benchmark.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendices
+\section{Result JSON Schema}
+Results follow the schema exemplified in \texttt{results/sample\_result.json}: \texttt{id}, \texttt{scenario}, \texttt{status}, \texttt{trace} (ordered steps), \texttt{actions}, \texttt{agent\_output} (list of dictionaries with step state), \texttt{logs} (timestamped strings), and \texttt{metrics}. Metrics contain \texttt{start\_time}, \texttt{end\_time}, \texttt{total\_duration}, \texttt{decision\_latency}, \texttt{messages\_exchanged}, \texttt{timeline} (per-step durations), and optionally \texttt{token\_usage}, \texttt{adaptation\_score}, \texttt{recovery\_time}, and \texttt{cost} fields.
+
+\section{Experiment Runner CLI Reference}
+\texttt{runner/experiment\_runner.py} exposes:
+\begin{itemize}
+    \item \texttt{--frameworks}, \texttt{--llms}, \texttt{--scenarios}: comma-separated lists or \texttt{all}.
+    \item \texttt{--repeats}: integer repeats per matrix entry.
+    \item \texttt{--mode}: \texttt{MOCK} or \texttt{REAL}.
+    \item \texttt{--dry-run}: prints planned runs with estimated cost.
+    \item \texttt{--cost-cap} and \texttt{--force}: enforce or override budget limits.
+    \item \texttt{--parallel}, \texttt{--max-workers}: enable threaded execution.
+    \item \texttt{--limit}, \texttt{--seed}: bound experiments and ensure reproducibility.
+\end{itemize}
+
+\section{Example Workflow Trace}
+Listing~\ref{lst:po_trace} illustrates the PO approval trace (\texttt{results/po\_po\_ok.json}), showing deterministic agent responses that the metrics module ingests.
+
+\begin{lstlisting}[language=json, basicstyle=\ttfamily\footnotesize, caption={Excerpt from PO approval result.}, label={lst:po_trace}]
+{
+  "scenario": "po",
+  "status": "approved",
+  "trace": ["budget_check", "vendor_check",
+            "manager_approval", "finalize_procurement"],
+  "metrics": {
+    "total_duration": 7.37e-05,
+    "messages_exchanged": 2,
+    "timeline": [
+      {"step": "manager_approval", "duration": 3.74e-05},
+      {"step": "finalize_procurement", "duration": 2.24e-05}
+    ]
+  }
+}
+\end{lstlisting}
+
+\end{document}
+

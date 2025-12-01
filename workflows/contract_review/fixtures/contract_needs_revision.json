@@ -1,0 +1,8 @@
+{
+  "id": "CONTRACT-002",
+  "contract_type": "service_agreement",
+  "missing_fields": ["termination_clause", "liability_limit"],
+  "risky_clauses": ["unlimited_liability"],
+  "version": 1
+}
+

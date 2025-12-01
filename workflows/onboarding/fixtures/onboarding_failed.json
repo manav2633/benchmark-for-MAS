@@ -1,0 +1,10 @@
+{
+  "id": "ONBOARD-002",
+  "employee_name": "Bob Smith",
+  "department": "Engineering",
+  "background_clear": false,
+  "it_setup_required": true,
+  "facilities_setup_required": true,
+  "equipment_needed": ["laptop"]
+}
+
